@@ -181,6 +181,18 @@
   "fim1": "HOW MANY DID",
   "fim2": "YOU GET RIGHT?",
   "comenta": "COMMENT 0, 1, 2 OR 3 \ud83d\udc47",
-  "aviso": "Educational content, illustrative charts. Not financial advice."
+  "aviso": "Educational content, illustrative charts. Not financial advice.",
+  "hook": "CAN YOU GET 3/3?",
+  "niveis": [
+   "EASY",
+   "MEDIUM",
+   "HARD"
+  ],
+  "cores": [
+   "#19f5a8",
+   "#ffd23f",
+   "#ff3b6b"
+  ],
+  "travar": "LOCK IN YOUR ANSWER"
  }
 }
