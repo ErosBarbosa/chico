@@ -1,0 +1,10 @@
+{"abertura":"Sobe ou desce? São três rodadas. Comenta quantas você acertar.",
+"final":"E aí, quantas você acertou? Comenta aqui embaixo e segue para o próximo quiz.",
+"rodadas":[
+{"intro":"Rodada um. Olha esse movimento.","resposta":"Subiu! Era uma bandeira de alta: forte subida, descanso curto e continuação.","sobe":true,"nome":"BANDEIRA DE ALTA",
+ "antes":[[0,90],[4,92],[12,108],[15,104],[17,106.5],[20,102.5],[22,105],[25,102]],"depois":[[25,102],[28,108],[30,106.5],[36,117]]},
+{"intro":"Rodada dois. Presta atenção no topo.","resposta":"Caiu! Topo duplo: bateu duas vezes na resistência e não passou.","sobe":false,"nome":"TOPO DUPLO",
+ "antes":[[0,90],[8,110],[13,101],[19,109.8],[23,103]],"depois":[[23,103],[26,99],[28,101],[35,90]],"linhas":[[110.3,6,22,"#ff2d55"],[101,11,33,"#ffd400"]]},
+{"intro":"Última rodada. Essa é pegadinha.","resposta":"Caiu! Rompimento falso: passou da resistência, mas não segurou.","sobe":false,"nome":"ROMPIMENTO FALSO",
+ "antes":[[0,94],[6,105],[10,98],[15,105],[19,100],[24,108]],"depois":[[24,108],[26,104],[28,105],[36,93]],"linhas":[[105.3,4,34,"#ff2d55"]]}
+]}
