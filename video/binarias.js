@@ -69,7 +69,7 @@ window.draw=t=>{const R=T.rodadas;let n=0;while(n<R.length-1&&t>=R[n+1].ini)n++;
  const final=t-(T.total-2.4);if(!r.martelo&&final>0){g.globalAlpha=cl(final/.3);g.fillStyle='#1b1f2df7';g.fillRect(0,0,W,H);const u=R.at(-1).depois;text('$100 → $'+num(u),W/2,800,100,u>=100?UP:DN,'center',900);
   R.forEach((x,i)=>text(x.ganhou?'✅':'❌',W/2+(i-1)*170,1000,110,TXT,'center'));text('COMMENT YOUR SCORE 👇',W/2,1190,58,'#ffd23f','center',800);text('Simulation. Past results prove nothing.',W/2,1290,34,MUTE,'center');g.globalAlpha=1}
 };}
-(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.setContent('<canvas width=1080 height=1920></canvas>');await p.evaluate(`(${scene})(${JSON.stringify(T)})`);
+(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.setContent('<canvas width=1080 height=1920></canvas>');await require(__dirname+'/emoji_ios.js')(p);await p.evaluate(`(${scene})(${JSON.stringify(T)})`);
 const shot=t=>p.evaluate(t=>{draw(t);return document.querySelector('canvas').toDataURL('image/jpeg',.95).split(',')[1]},t);
 if(still){let i=0;for(const t of still.split(','))fs.writeFileSync(`${out}_${String(i++).padStart(2,'0')}.jpg`,Buffer.from(await shot(+t),'base64'))}
 else{const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','30','-i','-','-i',T.audio,'-c:v','libx264','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',out],{stdio:['pipe','inherit','inherit']});
