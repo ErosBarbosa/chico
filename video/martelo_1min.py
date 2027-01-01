@@ -26,6 +26,8 @@ _, velas, segundos, entrada = best
 ev = {"conta": 1.5, "analise": 5.5, "dur": 2.2, "call": 12.1, "anda": 13.4, "fecha": 21.4}
 rodadas = [dict(velas=velas, segundos=segundos, entrada=entrada, sobe=True, ganhou=True, delta=8.7, antes=100.0,
                 depois=108.7, ini=0, martelo=True, **ev)]
+if os.environ.get("SO_DADOS"):
+    json.dump(rodadas[0], open(os.environ["SO_DADOS"], "w")); sys.exit()
 t = 24.2
 print("martelo", velas[-1], "->", segundos[-1])
 total, sr = t, 44100

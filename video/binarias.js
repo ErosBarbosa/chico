@@ -21,9 +21,9 @@ window.draw=t=>{const R=T.rodadas;let n=0;while(n<R.length-1&&t>=R[n+1].ini)n++;
  // topo: ativo e saldo demo
  box(30,56,400,120,14,CARD);g.fillStyle=OR;g.beginPath();g.arc(92,116,34,0,7);g.fill();text('₿',92,119,42,TXT,'center',800);text('BTC/USDT',144,98,40,TXT,'left',700);text('1 min  ·  87%',144,140,30,UP,'left',700);
  const q=ease((t-r.fecha)/.8),saldo=mix(r.antes,r.depois,q);
- text('DEMO BALANCE',1050,80,28,MUTE,'right');text('$'+num(saldo),1050,130,62,fim?(r.ganhou?UP:DN):'#3ddc84','right',800);box(760,170,290,48,24,null,OR);text('SIMULATION',905,196,28,OR,'center',800);
+ text('BALANCE',1050,72,32,MUTE,'right');text('$'+num(saldo),1050,132,80,fim?(r.ganhou?UP:DN):'#3ddc84','right',800);box(760,170,290,48,24,null,OR);text('SIMULATION',905,196,28,OR,'center',800);
  const dia=new Date(K[0].t).toLocaleDateString('en-US',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});text(`${dia} · historical replay`,34,215,26,MUTE);
- text(r.lta?'TRENDLINE SETUP':r.martelo?'HAMMER SETUP':`TRADE ${n+1}/${R.length}`,34,262,30,TXT,'left',700);
+ text(T.soros?`SOROS ${n+1}/3  ·  ${r.nome}`:r.lta?'TRENDLINE SETUP':r.martelo?'HAMMER SETUP':`TRADE ${n+1}/${R.length}`,34,262,30,TXT,'left',700);
  for(let i=0;i<=6;i++){const y=PT+i*(PB-PT)/6;seg(0,y,W,y,'#ffffff10');text(num(hi-i*(hi-lo)/6),W-12,y-16,24,MUTE,'right',500)}
  for(let i=S+4;i<S+38;i+=8){seg(X(i),PT,X(i),PB,'#ffffff10');const ms=K[0].t+i*6e4;text(new Date(ms).toISOString().slice(11,16),X(i),PB+28,24,MUTE,'center',500)}
  // zona ganhadora depois da entrada
@@ -31,16 +31,16 @@ window.draw=t=>{const R=T.rodadas;let n=0;while(n<R.length-1&&t>=R[n+1].ini)n++;
  if(dentro){g.fillStyle=(vence?UP:DN)+'26';g.fillRect(xe,r.sobe?PT:ey,880-xe,r.sobe?ey-PT:PB-ey)}
  for(let i=S;i<K.length;i++){const c=K[i],col=c.c>=c.o?UP:DN;seg(X(i),Y(c.h),X(i),Y(c.l),col,3);g.fillStyle=col;const a=Y(Math.max(c.o,c.c)),b=Y(Math.min(c.o,c.c));g.fillRect(X(i)-cw*.36,a,cw*.72,Math.max(3,b-a))}
  if(called){const xf=X(r.velas.length)+cw*1.5;seg(xe,PT,xe,PB,'#ffffff90',3,[10,8]);seg(xf,PT,xf,PB,DN,4);text('⏱',xe,PT-24,32,TXT,'center');text('🏁',xf,PT-24,32,TXT,'center');
-  const col=r.sobe?UP:DN;seg(0,ey,880,ey,col,3);box(xe-172,ey-27,160,54,27,col);tri(xe-140,ey,r.sobe,TXT,.8);text('$10',xe-70,ey+2,32,TXT,'center',800);g.fillStyle=TXT;g.beginPath();g.arc(xe,ey,9,0,7);g.fill()}
+  const col=r.sobe?UP:DN;seg(0,ey,880,ey,col,3);box(xe-232,ey-32,220,64,32,col);tri(xe-196,ey,r.sobe,TXT,.9);text('$'+num(r.valor||10).replace('.00',''),xe-96,ey+2,34,TXT,'center',800,150);g.fillStyle=TXT;g.beginPath();g.arc(xe,ey,9,0,7);g.fill()}
  const y=Y(now);seg(0,y,880,y,'#ffffffaa',2,[4,6]);box(884,y-28,192,56,10,dentro?(vence?UP:DN):'#5b6278');text(num(now),980,y+2,30,TXT,'center',800);
  g.fillStyle=TXT;g.beginPath();g.arc(X(K.length-1),y,7+3*Math.sin(t*9),0,7);g.fill();
  // relogio de expiracao
  const resta=dentro?Math.ceil(60*(1-p)):60,urg=dentro&&resta<=15&&!fim;
  box(30,1300,330,170,16,CARD);text('EXPIRATION',195,1338,28,MUTE,'center');text(resta>=60?'01:00':'00:'+String(resta).padStart(2,'0'),195,1415,76,urg?DN:TXT,'center',800);
- box(375,1300,300,170,16,CARD);text('AMOUNT',525,1338,28,MUTE,'center');text('$10',525,1415,76,TXT,'center',800);
- box(690,1300,360,170,16,CARD);text('PROFIT',870,1334,28,MUTE,'center');text('+87%',870,1392,70,'#3ddc84','center',800);text('+$8.70',870,1446,34,'#3ddc84','center',600);
+ box(375,1300,300,170,16,CARD);text('AMOUNT',525,1338,28,MUTE,'center');text('$'+num(r.valor||10).replace('.00',''),525,1415,72,TXT,'center',800,270);
+ box(690,1300,360,170,16,CARD);text('PROFIT',870,1334,28,MUTE,'center');text('+87%',870,1392,70,'#3ddc84','center',800);text('+$'+num((r.valor||10)*.87),870,1446,36,'#3ddc84','center',600);
  [[30,true,'HIGHER',UP],[550,false,'LOWER',DN]].forEach(([x,up,s,c])=>{const dim=called&&r.sobe!==up;g.globalAlpha=dim?.22:1;box(x,1495,500,170,16,c);tri(x+110,1580,up,TXT,1.5);text(s,x+290,1583,62,TXT,'center',800);if(called&&!dim)box(x-7,1488,514,184,22,null,'#fff');g.globalAlpha=1});
- if(t>=r.conta&&t<(r.martelo?r.analise:r.call)){const left=(r.martelo?r.analise:r.call)-t;text(`YOUR CALL?  ${Math.ceil(left)}`,W/2,1725,62,left<=1?DN:'#ffd23f','center',800);box(100,1768,880,10,5,CARD);box(100,1768,Math.max(10,880*left/(r.martelo?4:3)),10,5,'#ffd23f')}
+ if(t>=r.conta&&t<(r.martelo?r.analise:r.call)){const left=(r.martelo?r.analise:r.call)-t;text(`YOUR CALL?  ${Math.ceil(left)}`,W/2,1725,62,left<=1?DN:'#ffd23f','center',800);box(100,1768,880,10,5,CARD);box(100,1768,Math.max(10,880*left/(r.martelo?r.analise-r.conta:3)),10,5,'#ffd23f')}
  else if(called&&!fim)text(`MY CALL: ${r.sobe?'HIGHER':'LOWER'}`,W/2,1735,56,r.sobe?UP:DN,'center',800);
  else if(fim)text(r.ganhou?'WIN ✅':'LOSS ❌',W/2,1735,66,r.ganhou?UP:DN,'center',800);
  if(fim){const a=ease((t-r.fecha)/.3),c=r.ganhou?UP:DN;g.save();g.translate(W/2,760);g.scale(.7+.3*a,.7+.3*a);g.globalAlpha=a;box(-330,-170,660,340,28,'#1b1f2df2',c);text(r.ganhou?'WIN':'LOSS',0,-90,56,c,'center',800);text((r.ganhou?'+':'−')+'$'+num(Math.abs(r.delta)),0,25,130,c,'center',900);text(`${num(r.entrada)} → ${num(r.segundos[59])}`,0,120,34,MUTE,'center');g.restore();g.globalAlpha=1}
@@ -63,7 +63,9 @@ window.draw=t=>{const R=T.rodadas;let n=0;while(n<R.length-1&&t>=R[n+1].ini)n++;
    const desce=ease((p-.2)/1.4),sobe=ease((p-r.dur)/1.4),pr=p<r.dur?mix(h.o,h.l,desce):mix(h.l,h.c,sobe),mn=p<r.dur?pr:h.l,mx=p>=r.dur+1.4?h.h:Math.max(h.o,pr),cc=pr>=h.o?UP:DN;
    seg(cx,Z(mx),cx,Z(mn),cc,10);g.fillStyle=cc;g.fillRect(cx-70,Z(Math.max(h.o,pr)),140,Math.max(8,Math.abs(Z(pr)-Z(h.o))));
    [[1430,'SELLERS PUSH DOWN',DN,'▼'],[1535,'BUYERS TAKE IT BACK',UP,'▲'],[1640,'LONG WICK = REVERSAL','#ffd23f','!']].forEach(([y,s,c,ic],k)=>{if(passo<k)return;g.globalAlpha=ease((p-k*r.dur-.3)/.5);box(340,y-34,68,68,34,c);text(ic,374,y+3,36,'#161a26','center',900);text(s,432,y+3,42,TXT,'left',800,600);g.globalAlpha=1})}}
- if(r.martelo&&fim)text('Did you get it? Comment 👇',W/2,1795,42,'#ffd23f','center',800);
+ if(r.martelo&&fim&&(!T.soros||n==2))text('Did you get it? Comment 👇',W/2,1795,42,'#ffd23f','center',800);
+ const fs_=t-(T.total-3.6);if(T.soros&&fs_>0){g.globalAlpha=cl(fs_/.3);g.fillStyle='#1b1f2df7';g.fillRect(0,0,W,H);text('SOROS 3/3',W/2,640,90,'#ffd23f','center',900);text('$'+num(R[0].antes),W/2,800,80,MUTE,'center',800);text('$'+num(R.at(-1).depois),W/2,940,160,UP,'center',900,1000);
+  R.forEach((x,i)=>text('✅',W/2+(i-1)*190,1140,120,TXT,'center'));text('COMMENT YOUR SCORE 👇',W/2,1330,58,'#ffd23f','center',800);text('Simulation with hand-picked examples.',W/2,1470,36,TXT,'center');text('One loss would wipe out the whole soros run.',W/2,1525,36,DN,'center');g.globalAlpha=1}
  const final=t-(T.total-2.4);if(!r.martelo&&final>0){g.globalAlpha=cl(final/.3);g.fillStyle='#1b1f2df7';g.fillRect(0,0,W,H);const u=R.at(-1).depois;text('$100 → $'+num(u),W/2,800,100,u>=100?UP:DN,'center',900);
   R.forEach((x,i)=>text(x.ganhou?'✅':'❌',W/2+(i-1)*170,1000,110,TXT,'center'));text('COMMENT YOUR SCORE 👇',W/2,1190,58,'#ffd23f','center',800);text('Simulation. Past results prove nothing.',W/2,1290,34,MUTE,'center');g.globalAlpha=1}
 };}
