@@ -4,7 +4,7 @@ import json, os, subprocess, sys, tempfile
 import numpy as np, soundfile as sf
 aqui = os.path.dirname(os.path.abspath(__file__))
 zips, dest = sys.argv[1:-1], sys.argv[-1]
-BANCA, ENTRADA, PAYOUT = 1000.0, 100.0, .87
+BANCA, ENTRADA, PAYOUT = 1500.0, 750.0, .87
 d = tempfile.mkdtemp()
 rodadas, saldo, valor, t = [], BANCA, ENTRADA, 0.0
 for script, nome in (("martelo_1min.py", "HAMMER"), ("lta_1min.py", "UPTREND LINE"), ("ltb_1min.py", "DOWNTREND LINE")):
