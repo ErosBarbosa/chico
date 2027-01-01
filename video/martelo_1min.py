@@ -21,11 +21,11 @@ for arq in sys.argv[1:-1]:
         prox = sec[(i+1)*60:(i+2)*60]; ganho = prox[-1]-c
         if ganho < 25: continue
         score = rng/np.mean([k[2]-k[3] for k in ant]) + ganho/rng + baixo/rng*2
-        if best is None or score > best[0]: best = (score, M[i-33:i+1], prox.tolist(), float(c))
-_, velas, segundos, entrada = best
+        if best is None or score > best[0]: best = (score, M[i-33:i+1], prox.tolist(), float(c), [k[4] for k in M[i-53:i-33]])
+_, velas, segundos, entrada, pre = best
 ev = {"conta": 1.5, "analise": 5.5, "dur": 2.2, "call": 12.1, "anda": 13.4, "fecha": 21.4}
 rodadas = [dict(velas=velas, segundos=segundos, entrada=entrada, sobe=True, ganhou=True, delta=8.7, antes=100.0,
-                depois=108.7, ini=0, martelo=True, **ev)]
+                depois=108.7, ini=0, martelo=True, pre=pre, **ev)]
 if os.environ.get("SO_DADOS"):
     json.dump(rodadas[0], open(os.environ["SO_DADOS"], "w")); sys.exit()
 t = 24.2
