@@ -16,8 +16,11 @@ const data=new Date(K[S].t).toLocaleDateString('en-US',{day:'2-digit',month:'sho
 const R0=905,PT=520,PB=1150,VT=1185,VB=1300;
 window.draw=t=>{const E=T.ev,L=T.tela;
  const back=ease((t-E.volta)/(T.total-E.volta)),open=cut-3+3*cl(t/E.conta);
- let v=t<E.revela?open:mix(cut,end,cl((t-E.revela)/2.4));if(t>=E.volta)v=mix(end,cut-3,back);
- const last=Math.floor(v+1e-6),u=cl(v-last),forming=u>.001&&last<end,z=t<E.revela?0:t<E.volta?ease((t-E.revela)/1.3):1-back;
+ let v=t<E.revela?open:mix(cut,end,cl((t-E.revela)/2.4));
+ // passos 1 e 2 voltam ao momento da pergunta; o passo 3 mostra o que veio depois
+ const fase=t>=E.explica&&t<E.volta?t-E.explica:-1,ida=fase<0?0:ease((fase-2*E.dur)/1.4),volto=fase<0?0:ease(fase/.7);
+ if(fase>=0)v=fase<2*E.dur?mix(end,cut,volto):mix(cut,end,ida);if(t>=E.volta)v=mix(end,cut-3,back);
+ const last=Math.floor(v+1e-6),u=cl(v-last),forming=u>.001&&last<end,z=t<E.revela?0:fase>=0?(fase<2*E.dur?1-volto:ida):t<E.volta?ease((t-E.revela)/1.3):1-back;
  // vela atual: a proxima vai se formando
  const F=forming?K[last+1]:K[last],f=forming?u:1,now=forming?mix(F.o,F.c,f):F.c,shownN=forming?last+1:last;
  const vis=i=>i===shownN&&forming?{o:F.o,c:now,h:mix(F.o,F.h,f),l:mix(F.o,F.l,f),v:F.v*f,t:F.t}:K[i];
@@ -42,23 +45,48 @@ window.draw=t=>{const E=T.ev,L=T.tela;
  g.save();g.beginPath();g.rect(0,PT-20,R0,VB-PT+20);g.clip();
  for(let i=S;i<=shownN;i++){const c=vis(i),col=c.c>=c.o?UP:DN;seg(X(i),Y(c.h),X(i),Y(c.l),col,3);g.fillStyle=col;const a=Y(Math.max(c.o,c.c)),b=Y(Math.min(c.o,c.c));g.fillRect(X(i)-cw*.38,a,cw*.76,Math.max(2,b-a));const vh=c.v/vm*(VB-VT);g.fillRect(X(i)-cw*.38,VB-vh,cw*.76,vh)}
  for(const[k,c]of[[7,YEL],[25,PINK],[99,PUR]]){g.strokeStyle=c;g.lineWidth=2.5;g.beginPath();for(let i=S;i<=last;i++)i>S?g.lineTo(X(i),Y(ma(i,k))):g.moveTo(X(i),Y(ma(i,k)));g.stroke()}
- // marcacoes do padrao
- const ex=t>=E.volta?0:ease((t-E.revela-1.6)/.8);
- if(ex>0){const line=(i0,p0,i1,p1)=>seg(X(i0),Y(p0),mix(X(i0),X(i1),ex),mix(Y(p0),Y(p1),ex),'#fff',4,[14,10]);
-  if(T.nome==='topo'){const top=(K[S+r.topos[0]].h+K[S+r.topos[1]].h)/2;line(S+r.topos[0]-3,top,S+r.topos[1]+3,top);line(S+r.topos[0],r.vale,end,r.vale)}
-  if(T.nome==='falso')line(S,r.res,end,r.res);
-  if(T.nome==='bull'){const p=S+r.pico,a=K[p].h;let m=0;for(let i=p+1;i<=cut;i++)m=Math.min(m,(K[i].h-a)/(i-p));const slope=Math.max(...Array.from({length:cut-p},(_, k)=>(K[p+1+k].h-a)/(k+1)));line(p,a,cut,a+slope*(cut-p));
-   const d=Math.min(...Array.from({length:cut-p},(_, k)=>K[p+1+k].l-(a+slope*(k+1))));line(p,a+d,cut,a+d+slope*(cut-p))}}
+ // explicacao: cada passo destaca um motivo no grafico
+ const passo=t<E.explica||t>=E.volta?-1:Math.min(2,Math.floor((t-E.explica)/E.dur));
+ if(passo>=0){const a=ease((t-E.explica-passo*E.dur)/.6),pulso=1+.12*Math.sin(t*6);
+  const line=(i0,p0,i1,p1,col='#fff',w=4,d=[14,10])=>seg(X(i0),Y(p0),mix(X(i0),X(i1),a),mix(Y(p0),Y(p1),a),col,w,d);
+  const anel=(i,p)=>{if(i>v+.5)return;g.strokeStyle=YEL;g.lineWidth=7;g.beginPath();g.arc(X(i),Y(p),34*pulso*(2-a),0,7);g.stroke()};
+  const faixa=(i0,i1,col,y0=PT,y1=PB)=>{g.globalAlpha=a;g.fillStyle=col;g.fillRect(X(i0)-cw/2,y0,X(i1)-X(i0)+cw,y1-y0);g.globalAlpha=1};
+  const media=(k,col)=>{g.strokeStyle=col;g.lineWidth=11*pulso;g.globalAlpha=a*.85;g.beginPath();for(let i=S;i<=cut;i++)i>S?g.lineTo(X(i),Y(ma(i,k))):g.moveTo(X(i),Y(ma(i,k)));g.stroke();g.globalAlpha=1};
+  const primeiro=cond=>{for(let i=S;i<=end;i++)if(cond(i))return i;return end};
+  if(T.nome==='falso'){line(S,r.res,end,r.res);
+   if(passo==0)anel(cut,K[cut].c);
+   if(passo==1){media(99,PUR);anel(cut,ma(cut,99))}
+   if(passo==2){faixa(cut+1,end,'#f6465d2e');faixa(cut+1,end,'#f0b90b40',VT,VB);anel(primeiro(i=>i>cut&&K[i].c<r.res),r.res)}}
+  if(T.nome==='topo'){const i=S+r.topos[0],j=S+r.topos[1],top=(K[i].h+K[j].h)/2;line(i-3,top,j+3,top);
+   if(passo==0){anel(i,K[i].h);anel(j,K[j].h)}
+   if(passo==1)media(99,PUR);
+   if(passo==2){line(i,r.vale,end,r.vale,YEL,5);anel(primeiro(k=>k>j&&K[k].c<r.vale),r.vale)}}
+  if(T.nome==='bull'){const p=S+r.pico,A=Array.from({length:cut-p},(_,k)=>K[p+1+k]),hp=K[p].h;
+   const m=Math.max(...A.map((c,k)=>(c.h-hp)/(k+1))),d=Math.min(...A.map((c,k)=>c.l-(hp+m*(k+1))));
+   let ini=S;for(let i=S;i<p;i++)if(K[i].l<K[ini].l)ini=i;
+   if(passo==0){faixa(ini,p,'#0ecb8130');line(ini,K[ini].l,p,hp,UP,8,[])}
+   if(passo>=1){line(p,hp,cut,hp+m*(cut-p));line(p,hp+d,cut,hp+d+m*(cut-p))}
+   if(passo==2){const b=primeiro(i=>i>cut&&K[i].c>hp);anel(b,K[b].c);faixa(cut+1,end,'#f0b90b40',VT,VB)}}}
  g.restore();
  text(`Vol(BTC): ${num(vis(shownN).v)}`,30,VT-12,24,MUTE);
  seg(0,Y(now),R0,Y(now),pc,2,[5,6]);box(R0+6,Y(now)-25,W-R0-10,50,6,pc);text(num(now),(R0+W)/2+2,Y(now)+2,28,'#fff','center',700);
  seg(0,1360,W,1360,LN);
  const shown=t>=E.revela+1.8&&t<E.volta;
- if(!shown)text('BUY or SELL?',W/2,1435,72,TXT,'center',800);
- else{text(sobe?L.subiu:L.caiu,W/2,1420,84,sobe?UP:DN,'center',800);text(T.rotulo,W/2,1485,34,MUTE,'center',600)}
- if(t>=E.conta&&t<E.revela){const left=E.revela-t,d=Math.ceil(left);box(100,1500,880,12,6,'#2b3139');box(100,1500,Math.max(12,880*left/5),12,6,d<=2?DN:YEL);text(String(d),W-55,470,80,d<=2?DN:YEL,'center',800)}
- [[36,true,'Buy',UP],[552,false,'Sell',DN]].forEach(([x,up,s,c])=>{const dim=shown&&sobe!==up;g.globalAlpha=dim?.2:1;box(x,1550,492,130,14,c);text(s,x+246,1618,58,'#fff','center',700);if(shown&&!dim)box(x-8,1542,508,146,20,null,'#fff');g.globalAlpha=1});
- if(shown)text(L.comenta,W/2,1750,38,TXT,'center',600,1000);
+ if(passo<0){
+  if(!shown)text('BUY or SELL?',W/2,1435,72,TXT,'center',800);
+  else{text(sobe?L.subiu:L.caiu,W/2,1420,84,sobe?UP:DN,'center',800);text(T.rotulo,W/2,1485,34,MUTE,'center',600)}
+  if(t>=E.conta&&t<E.revela){const left=E.revela-t,d=Math.ceil(left);box(100,1500,880,12,6,'#2b3139');box(100,1500,Math.max(12,880*left/5),12,6,d<=2?DN:YEL);text(String(d),W-55,470,80,d<=2?DN:YEL,'center',800)}
+  [[36,true,'Buy',UP],[552,false,'Sell',DN]].forEach(([x,up,s,c])=>{const dim=shown&&sobe!==up;g.globalAlpha=dim?.2:1;box(x,1550,492,130,14,c);text(s,x+246,1618,58,'#fff','center',700);if(shown&&!dim)box(x-8,1542,508,146,20,null,'#fff');g.globalAlpha=1});
+ }else{
+  const a=ease((t-E.explica-passo*E.dur)/.35),col=sobe?UP:DN;
+  text(`WHY ${sobe?'BUY':'SELL'}?`,50,1425,58,col,'left',800);text(T.rotulo,W-50,1425,32,MUTE,'right',600);
+  box(36,1480,1008,270,24,'#232830',LN);g.globalAlpha=a;const dy=(1-a)*30;
+  box(70,1520+dy,76,76,38,YEL);text(String(passo+1),108,1561+dy,44,BG,'center',800);
+  g.font='700 46px "Inter","DejaVu Sans",sans-serif';const linhas=[''];for(const p of T.passos[passo].split(' ')){const q=(linhas.at(-1)+' '+p).trim();if(g.measureText(q).width>820&&linhas.at(-1))linhas.push(p);else linhas[linhas.length-1]=q}
+  linhas.forEach((l,i)=>text(l,176,1553+i*56+dy,46,TXT,'left',700));g.globalAlpha=1;
+  for(let i=0;i<3;i++){box(440+i*70,1722,56,10,5,'#3a414b');const f=cl((t-E.explica-i*E.dur)/E.dur);if(f>0)box(440+i*70,1722,Math.max(10,56*f),10,5,YEL)}
+ }
+ if(passo==2)text(L.comenta,W/2,1800,38,TXT,'center',600,1000);
  text('Educational quiz with past market data. Not financial advice.',W/2,1865,26,MUTE,'center',500,1030);};}
 (async()=>{const b=await chromium.launch(),p=await b.newPage();await p.setContent('<canvas width=1080 height=1920></canvas>');await p.evaluate(`(${scene})(${JSON.stringify(T)})`);
 const shot=t=>p.evaluate(t=>{draw(t);return document.querySelector('canvas').toDataURL('image/jpeg',.95).split(',')[1]},t);
