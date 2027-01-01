@@ -38,7 +38,7 @@ window.draw=t=>{const R=T.rodadas;let n=0;while(n<R.length-1&&t>=R[n+1].ini)n++;
  const resta=dentro?Math.ceil(60*(1-p)):60,urg=dentro&&resta<=15&&!fim;
  box(30,1300,330,170,16,CARD);text('EXPIRATION',195,1338,28,MUTE,'center');text(resta>=60?'01:00':'00:'+String(resta).padStart(2,'0'),195,1415,76,urg?DN:TXT,'center',800);
  box(375,1300,300,170,16,CARD);text('AMOUNT',525,1338,28,MUTE,'center');text('$'+num(r.valor||10).replace('.00',''),525,1415,72,TXT,'center',800,270);
- box(690,1300,360,170,16,CARD);text('PROFIT',870,1334,28,MUTE,'center');text('+87%',870,1392,70,'#3ddc84','center',800);text('+$'+num((r.valor||10)*.87),870,1446,36,'#3ddc84','center',600);
+ box(690,1300,360,170,16,CARD);text('PROFIT',870,1334,28,MUTE,'center');text('+87%',870,1392,70,'#3ddc84','center',800);text('+$'+num(r.delta>0?r.delta:(r.valor||10)*.87),870,1446,36,'#3ddc84','center',600);
  [[30,true,'HIGHER',UP],[550,false,'LOWER',DN]].forEach(([x,up,s,c])=>{const dim=called&&r.sobe!==up;g.globalAlpha=dim?.22:1;box(x,1495,500,170,16,c);tri(x+110,1580,up,TXT,1.5);text(s,x+290,1583,62,TXT,'center',800);if(called&&!dim)box(x-7,1488,514,184,22,null,'#fff');g.globalAlpha=1});
  if(t>=r.conta&&t<(r.martelo?r.analise:r.call)){const left=(r.martelo?r.analise:r.call)-t;text(`YOUR CALL?  ${Math.ceil(left)}`,W/2,1725,62,left<=1?DN:'#ffd23f','center',800);box(100,1768,880,10,5,CARD);box(100,1768,Math.max(10,880*left/(r.martelo?r.analise-r.conta:3)),10,5,'#ffd23f')}
  else if(called&&!fim)text(`MY CALL: ${r.sobe?'HIGHER':'LOWER'}`,W/2,1735,56,r.sobe?UP:DN,'center',800);
