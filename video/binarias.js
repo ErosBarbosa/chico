@@ -23,7 +23,7 @@ window.draw=t=>{const R=T.rodadas;let n=0;while(n<R.length-1&&t>=R[n+1].ini)n++;
  const q=ease((t-r.fecha)/.8),saldo=mix(r.antes,r.depois,q);
  text('DEMO BALANCE',1050,80,28,MUTE,'right');text('$'+num(saldo),1050,130,62,fim?(r.ganhou?UP:DN):'#3ddc84','right',800);box(760,170,290,48,24,null,OR);text('SIMULATION',905,196,28,OR,'center',800);
  const dia=new Date(K[0].t).toLocaleDateString('en-US',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});text(`${dia} · historical replay`,34,215,26,MUTE);
- text(r.martelo?'HAMMER SETUP':`TRADE ${n+1}/${R.length}`,34,262,30,TXT,'left',700);
+ text(r.lta?'TRENDLINE SETUP':r.martelo?'HAMMER SETUP':`TRADE ${n+1}/${R.length}`,34,262,30,TXT,'left',700);
  for(let i=0;i<=6;i++){const y=PT+i*(PB-PT)/6;seg(0,y,W,y,'#ffffff10');text(num(hi-i*(hi-lo)/6),W-12,y-16,24,MUTE,'right',500)}
  for(let i=S+4;i<S+38;i+=8){seg(X(i),PT,X(i),PB,'#ffffff10');const ms=K[0].t+i*6e4;text(new Date(ms).toISOString().slice(11,16),X(i),PB+28,24,MUTE,'center',500)}
  // zona ganhadora depois da entrada
@@ -47,8 +47,17 @@ window.draw=t=>{const R=T.rodadas;let n=0;while(n<R.length-1&&t>=R[n+1].ini)n++;
  text('Simulation on past data. At 87% payout you need 54% wins just to break even.',W/2,1840,26,TXT,'center',600,1040);
  text('High risk: most people lose. Not financial advice.',W/2,1880,25,MUTE,'center',500,1040);
  const capa=r.martelo?0:cl((1.5-t)/.3);if(capa>0){g.globalAlpha=capa;g.fillStyle='#1b1f2df7';g.fillRect(0,0,W,H);text('1 MINUTE',W/2,760,150,TXT,'center',900);text('87%',W/2,990,260,'#3ddc84','center',900);text('WIN OR LOSE?',W/2,1190,80,'#ffd23f','center',800);text('SIMULATION · BTC',W/2,1300,38,MUTE,'center');g.globalAlpha=1}
+ const desenhaLTA=()=>{const[a,b]=r.lta,A=K[a],B=K[b],m=(B.l-A.l)/(b-a),y=i=>Y(A.l+m*(i-a)),u=t-r.analise,d=r.dur,az='#3fa9ff';
+  const u1=ease((u-d)/1.2),u2=ease((u-2*d)/1),fimL=r.velas.length-1;
+  if(u>=d){const i1=u>=2*d?mix(b,fimL+2,u2):mix(a,b,u1);seg(X(a),y(a),X(i1),y(i1),az,7)}
+  const anel=(i,v,c)=>{g.strokeStyle=c;g.lineWidth=6;g.beginPath();g.arc(X(i),Y(v),24+4*Math.sin(t*7),0,7);g.stroke()};
+  anel(a,A.l,az);if(u>.8)anel(b,B.l,az);if(u>=2*d+.7)anel(fimL,K[fimL].l,'#ffd23f');
+  if(u>=d+1){box(X((a+b)/2),y((a+b)/2)+30,200,52,10,'#1b1f2d',az);text('UPTREND',X((a+b)/2)+100,y((a+b)/2)+57,30,az,'center',800)}
+  if(t<r.call){box(20,1285,1040,500,24,CARD);const passo=Math.min(2,Math.floor(u/d));
+   [[1380,'TWO RISING LOWS',az,'1'],[1535,'CONNECT THE LINE',az,'2'],[1690,'3RD TOUCH = BOUNCE','#ffd23f','3']].forEach(([yy,s,c,ic],k)=>{if(passo<k)return;g.globalAlpha=ease((u-k*d)/.4);box(90,yy-42,84,84,42,c);text(ic,132,yy+3,46,'#161a26','center',900);text(s,214,yy+3,54,TXT,'left',800,820);g.globalAlpha=1})}};
  // analise do martelo: circulo no grafico e vela ampliada mostrando como se formou
- if(r.martelo&&t>=r.analise&&!dentro){const h=K.at(-1),i=K.length-1;g.strokeStyle='#ffd23f';g.lineWidth=6;g.setLineDash([14,9]);g.beginPath();g.ellipse(X(i),(Y(h.h)+Y(h.l))/2,34+4*Math.sin(t*6),(Y(h.l)-Y(h.h))/2+28,0,0,7);g.stroke();g.setLineDash([]);
+ if(r.lta&&t>=r.analise){desenhaLTA()}
+ else if(r.martelo&&t>=r.analise&&!dentro){const h=K.at(-1),i=K.length-1;g.strokeStyle='#ffd23f';g.lineWidth=6;g.setLineDash([14,9]);g.beginPath();g.ellipse(X(i),(Y(h.h)+Y(h.l))/2,34+4*Math.sin(t*6),(Y(h.l)-Y(h.h))/2+28,0,0,7);g.stroke();g.setLineDash([]);
   box(X(i)-260,Y(h.l)-18,190,52,10,'#1b1f2d','#ffd23f');text('HAMMER',X(i)-165,Y(h.l)+9,32,'#ffd23f','center',800);
   if(t<r.call){box(20,1285,1040,500,24,CARD);const p=t-r.analise,top=1330,bot=1740,Z=v=>top+(h.h-v)/(h.h-h.l)*(bot-top),cx=200,passo=Math.min(2,Math.floor(p/r.dur));
    const desce=ease((p-.2)/1.4),sobe=ease((p-r.dur)/1.4),pr=p<r.dur?mix(h.o,h.l,desce):mix(h.l,h.c,sobe),mn=p<r.dur?pr:h.l,mx=p>=r.dur+1.4?h.h:Math.max(h.o,pr),cc=pr>=h.o?UP:DN;
