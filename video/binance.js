@@ -14,6 +14,26 @@ const ma=(i,n)=>{let s=0;for(let k=i-n+1;k<=i;k++)s+=K[k].c;return s/n};
 const dt=ms=>new Date(ms).toISOString();
 const data=new Date(K[S].t).toLocaleDateString('en-US',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
 const R0=905,PT=520,PB=1150,VT=1185,VB=1300;
+// mini desenho de cada motivo: (x,y) de 0 a 1 dentro do quadro
+function pictograma(nome,passo,a){const PX=x=>180+x*600,PY=y=>1505+y*180;
+ const traco=(pts,col,w,u=1,dash=[])=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.setLineDash(dash);g.beginPath();g.moveTo(PX(pts[0][0]),PY(pts[0][1]));
+  const n=(pts.length-1)*u;for(let i=1;i<=Math.ceil(n);i++){const f=Math.min(1,n-i+1),[x0,y0]=pts[i-1],[x1,y1]=pts[i];g.lineTo(PX(mix(x0,x1,f)),PY(mix(y0,y1,f)))}g.stroke();g.setLineDash([])};
+ const seta=(x,y,sobe,col)=>{if(a<.8)return;g.save();g.translate(PX(x),PY(y));if(!sobe)g.scale(1,-1);g.fillStyle=col;g.beginPath();[[0,-42],[36,0],[14,0],[14,38],[-14,38],[-14,0],[-36,0]].forEach(([p,q],i)=>i?g.lineTo(p,q):g.moveTo(p,q));g.fill();g.restore()};
+ const emoji=(e,x=920,y=1610,sz=110)=>{if(a<.5)return;text(e,x,y,sz*(1+.06*Math.sin(a*9)),'#fff','center')};
+ const vol=(x,hs,col)=>hs.forEach((h,i)=>{g.fillStyle=col;const u=cl(a*2-i*.2);g.fillRect(PX(x+i*.06),PY(1)-h*150*u,26,h*150*u)});
+ const linha=(y,col=TXT)=>traco([[0,y],[1,y]],col,5,1,[18,14]);
+ if(nome==='falso'){
+  if(passo==0){linha(.4);traco([[0,.95],[.2,.4],[.35,.75],[.55,.4],[.68,.7],[.88,.18]],UP,10,a);emoji('\u{1F914}')}
+  if(passo==1){linha(.4);traco([[0,.08],[1,.16]],PUR,16);traco([[0,.95],[.2,.4],[.35,.75],[.55,.4],[.68,.7],[.85,.18]],UP,10,a);if(a>.8)text('\u274C',PX(.85),PY(.16),52,DN,'center');emoji('\u{1F9F1}')}
+  if(passo==2){linha(.4);traco([[0,.75],[.2,.4],[.35,.18]],UP,10,cl(a*3));traco([[.35,.18],[.62,1]],DN,12,cl(a*1.5-.3));vol(.68,[.25,.55,.95],DN);emoji('\u{1F631}')}}
+ if(nome==='topo'){
+  if(passo==0){linha(.12,DN);traco([[0,.95],[.25,.13],[.45,.65],[.65,.13],[.85,.6]],TXT,10,a);emoji('\u{1F6D1}')}
+  if(passo==1){traco([[0,.02],[1,.5]],PUR,16);traco([[0,.25],[.15,.65],[.3,.4],[.5,.8],[.65,.6],[.9,1]],DN,10,a);emoji('\u{1F4C9}')}
+  if(passo==2){linha(.65,YEL);traco([[0,.9],[.2,.1],[.35,.65],[.52,.12],[.75,1]],TXT,10,a);if(a>.8)text('\u{1F4A5}',PX(.66),PY(.65),66,'#fff','center');seta(.9,.8,false,DN);emoji('\u{1F53B}')}}
+ if(nome==='bull'){
+  if(passo==0){traco([[0,1],[.2,.72],[.3,.8],[.65,.08]],UP,14,a);seta(.85,.3,true,UP);emoji('\u{1F680}')}
+  if(passo==1){traco([[0,1],[.4,.1]],UP,14);traco([[.4,.1],[.5,.38],[.6,.24],[.72,.5],[.82,.36]],TXT,8,a);traco([[.4,.03],[.9,.33]],MUTE,4,a,[12,10]);traco([[.4,.34],[.9,.64]],MUTE,4,a,[12,10]);emoji('\u{1F6A9}')}
+  if(passo==2){traco([[0,1],[.25,.4],[.33,.62],[.42,.5],[.5,.68]],TXT,8);traco([[.25,.35],[.6,.6]],MUTE,4,1,[12,10]);traco([[.5,.68],[.72,.02]],UP,14,a);vol(.76,[.3,.6,1],UP);emoji('\u{1F4A5}')}}}
 window.draw=t=>{const E=T.ev,L=T.tela;
  const back=ease((t-E.volta)/(T.total-E.volta)),open=cut-3+3*cl(t/E.conta);
  let v=t<E.revela?open:mix(cut,end,cl((t-E.revela)/2.4));
@@ -74,19 +94,17 @@ window.draw=t=>{const E=T.ev,L=T.tela;
  const shown=t>=E.revela+1.8&&t<E.volta;
  if(passo<0){
   if(!shown)text('BUY or SELL?',W/2,1435,72,TXT,'center',800);
-  else{text(sobe?L.subiu:L.caiu,W/2,1420,84,sobe?UP:DN,'center',800);text(T.rotulo,W/2,1485,34,MUTE,'center',600)}
+  else{text(sobe?L.subiu:L.caiu,W/2,1420,84,sobe?UP:DN,'center',800);}
   if(t>=E.conta&&t<E.revela){const left=E.revela-t,d=Math.ceil(left);box(100,1500,880,12,6,'#2b3139');box(100,1500,Math.max(12,880*left/5),12,6,d<=2?DN:YEL);text(String(d),W-55,470,80,d<=2?DN:YEL,'center',800)}
   [[36,true,'Buy',UP],[552,false,'Sell',DN]].forEach(([x,up,s,c])=>{const dim=shown&&sobe!==up;g.globalAlpha=dim?.2:1;box(x,1550,492,130,14,c);text(s,x+246,1618,58,'#fff','center',700);if(shown&&!dim)box(x-8,1542,508,146,20,null,'#fff');g.globalAlpha=1});
  }else{
   const a=ease((t-E.explica-passo*E.dur)/.35),col=sobe?UP:DN;
-  text(`WHY ${sobe?'BUY':'SELL'}?`,50,1425,58,col,'left',800);text(T.rotulo,W-50,1425,32,MUTE,'right',600);
-  box(36,1480,1008,270,24,'#232830',LN);g.globalAlpha=a;const dy=(1-a)*30;
-  box(70,1520+dy,76,76,38,YEL);text(String(passo+1),108,1561+dy,44,BG,'center',800);
-  g.font='700 46px "Inter","DejaVu Sans",sans-serif';const linhas=[''];for(const p of T.passos[passo].split(' ')){const q=(linhas.at(-1)+' '+p).trim();if(g.measureText(q).width>820&&linhas.at(-1))linhas.push(p);else linhas[linhas.length-1]=q}
-  linhas.forEach((l,i)=>text(l,176,1553+i*56+dy,46,TXT,'left',700));g.globalAlpha=1;
+  text(`\u2753 \u279c ${sobe?'BUY':'SELL'}`,W/2,1425,62,col,'center',800);
+  box(36,1480,1008,270,24,'#232830',LN);box(62,1505,70,70,35,YEL);text(String(passo+1),97,1542,40,BG,'center',800);
+  pictograma(T.nome,passo,cl((t-E.explica-passo*E.dur)/1.1));
   for(let i=0;i<3;i++){box(440+i*70,1722,56,10,5,'#3a414b');const f=cl((t-E.explica-i*E.dur)/E.dur);if(f>0)box(440+i*70,1722,Math.max(10,56*f),10,5,YEL)}
  }
- if(passo==2)text(L.comenta,W/2,1800,38,TXT,'center',600,1000);
+ if(passo==2)text('\u{1F4AC} \u{1F447}',W/2,1805,54,TXT,'center');
  text('Educational quiz with past market data. Not financial advice.',W/2,1865,26,MUTE,'center',500,1030);};}
 (async()=>{const b=await chromium.launch(),p=await b.newPage();await p.setContent('<canvas width=1080 height=1920></canvas>');await p.evaluate(`(${scene})(${JSON.stringify(T)})`);
 const shot=t=>p.evaluate(t=>{draw(t);return document.querySelector('canvas').toDataURL('image/jpeg',.95).split(',')[1]},t);
