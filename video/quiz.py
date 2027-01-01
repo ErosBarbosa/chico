@@ -1,39 +1,26 @@
-"""Gera o quiz: python quiz.py <pasta-do-modelo-de-voz> [saida.mp4]  (mesmos requisitos do gerar.py)"""
+"""Gera o quiz (sem narração): python quiz.py [saida.mp4]
+Requer: pip install numpy soundfile; Node com Playwright; ffmpeg."""
 import json, sys, subprocess, tempfile, os
 import numpy as np, soundfile as sf
-from piper import PiperVoice, SynthesisConfig
-m = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else "quiz.mp4"
+out = sys.argv[1] if len(sys.argv) > 1 else "quiz.mp4"
 aqui = os.path.dirname(os.path.abspath(__file__))
 T = json.load(open(os.path.join(aqui, "quiz.json")))
-voz = PiperVoice.load(f"{m}/pt_BR-faber-medium.onnx")
-def falar(texto):
-    p = list(voz.synthesize(texto, syn_config=SynthesisConfig(length_scale=0.93)))
-    return np.concatenate([c.audio_float_array for c in p]).astype(np.float32), p[0].sample_rate
-sr = falar("a")[1]
-sons, legendas, tempos = [], [], []
+sr = 44100
+sons, tempos = [], []
 def tom(freq, dur, vol, ini):
     x = np.arange(int(dur*sr))/sr
     sons.append((ini, (vol*np.sin(2*np.pi*freq*x)*np.exp(-x*5/dur)).astype(np.float32)))
-def fala(texto, ini):
-    a = falar(texto)[0]; d = len(a)/sr
-    sons.append((ini, a*(.85/max(.01, np.abs(a).max()))))
-    p = texto.split(); grupos = [" ".join(p[i:i+4]) for i in range(0, len(p), 4)]; t = ini
-    for g in grupos:
-        dg = d*(len(g)+1)/(len(texto)+1); legendas.append([t, t+dg, g]); t += dg
-    return ini+d
-t = fala(T["abertura"], .2) + .3
-for i, r in enumerate(T["rodadas"]):
-    ini = 0 if i == 0 else t
-    fim_intro = fala(r["intro"], t)
-    pergunta = max(fim_intro + .3, t + 3.2)
-    conta = fala("Sobe ou desce?", pergunta) + .2
+t = 0.0
+for r in T["rodadas"]:
+    ini, pergunta = t, t + 3.2
+    conta = pergunta + .3
     for k in range(3): tom(900, .18, .3, conta+k)
     revela = conta + 3
     tom(180, .5, .35, revela)
     for j, f in enumerate((523, 659, 784)): tom(f, .45, .18, revela+1.7+j*.09)
-    t = fala(r["resposta"], revela+1.7) + 1.0
+    t = revela + 4.2
     tempos.append({"ini": ini, "pergunta": pergunta, "conta": conta, "revela": revela})
-T.update(tempos=tempos, legendas=legendas, fim=t, total=fala(T["final"], t+.2)+1.0)
+T.update(tempos=tempos, fim=t, total=t+3)
 mix = np.zeros(int(T["total"]*sr), np.float32); x = np.arange(len(mix))/sr
 for i in range(int(T["total"]/2)+1):
     s = (x >= i*2) & (x < (i+1)*2); l = x[s]-i*2
