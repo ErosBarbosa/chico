@@ -23,7 +23,7 @@ window.draw=t=>{const R=T.rodadas;let n=0;while(n<R.length-1&&t>=R[n+1].ini)n++;
  const q=ease((t-r.fecha)/.8),saldo=mix(r.antes,r.depois,q);
  text('DEMO BALANCE',1050,80,28,MUTE,'right');text('$'+num(saldo),1050,130,62,fim?(r.ganhou?UP:DN):'#3ddc84','right',800);box(760,170,290,48,24,null,OR);text('SIMULATION',905,196,28,OR,'center',800);
  const dia=new Date(K[0].t).toLocaleDateString('en-US',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});text(`${dia} · historical replay`,34,215,26,MUTE);
- text(`TRADE ${n+1}/${R.length}`,34,262,30,TXT,'left',700);
+ text(r.martelo?'HAMMER SETUP':`TRADE ${n+1}/${R.length}`,34,262,30,TXT,'left',700);
  for(let i=0;i<=6;i++){const y=PT+i*(PB-PT)/6;seg(0,y,W,y,'#ffffff10');text(num(hi-i*(hi-lo)/6),W-12,y-16,24,MUTE,'right',500)}
  for(let i=S+4;i<S+38;i+=8){seg(X(i),PT,X(i),PB,'#ffffff10');const ms=K[0].t+i*6e4;text(new Date(ms).toISOString().slice(11,16),X(i),PB+28,24,MUTE,'center',500)}
  // zona ganhadora depois da entrada
@@ -40,14 +40,22 @@ window.draw=t=>{const R=T.rodadas;let n=0;while(n<R.length-1&&t>=R[n+1].ini)n++;
  box(375,1300,300,170,16,CARD);text('AMOUNT',525,1338,28,MUTE,'center');text('$10',525,1415,76,TXT,'center',800);
  box(690,1300,360,170,16,CARD);text('PROFIT',870,1334,28,MUTE,'center');text('+87%',870,1392,70,'#3ddc84','center',800);text('+$8.70',870,1446,34,'#3ddc84','center',600);
  [[30,true,'HIGHER',UP],[550,false,'LOWER',DN]].forEach(([x,up,s,c])=>{const dim=called&&r.sobe!==up;g.globalAlpha=dim?.22:1;box(x,1495,500,170,16,c);tri(x+110,1580,up,TXT,1.5);text(s,x+290,1583,62,TXT,'center',800);if(called&&!dim)box(x-7,1488,514,184,22,null,'#fff');g.globalAlpha=1});
- if(t>=r.conta&&t<r.call){const left=r.call-t;text(`YOUR CALL?  ${Math.ceil(left)}`,W/2,1725,62,left<=1?DN:'#ffd23f','center',800);box(100,1768,880,10,5,CARD);box(100,1768,Math.max(10,880*left/3),10,5,'#ffd23f')}
+ if(t>=r.conta&&t<(r.martelo?r.analise:r.call)){const left=(r.martelo?r.analise:r.call)-t;text(`YOUR CALL?  ${Math.ceil(left)}`,W/2,1725,62,left<=1?DN:'#ffd23f','center',800);box(100,1768,880,10,5,CARD);box(100,1768,Math.max(10,880*left/(r.martelo?4:3)),10,5,'#ffd23f')}
  else if(called&&!fim)text(`MY CALL: ${r.sobe?'HIGHER':'LOWER'}`,W/2,1735,56,r.sobe?UP:DN,'center',800);
  else if(fim)text(r.ganhou?'WIN ✅':'LOSS ❌',W/2,1735,66,r.ganhou?UP:DN,'center',800);
  if(fim){const a=ease((t-r.fecha)/.3),c=r.ganhou?UP:DN;g.save();g.translate(W/2,760);g.scale(.7+.3*a,.7+.3*a);g.globalAlpha=a;box(-330,-170,660,340,28,'#1b1f2df2',c);text(r.ganhou?'WIN':'LOSS',0,-90,56,c,'center',800);text((r.ganhou?'+':'−')+'$'+num(Math.abs(r.delta)),0,25,130,c,'center',900);text(`${num(r.entrada)} → ${num(r.segundos[59])}`,0,120,34,MUTE,'center');g.restore();g.globalAlpha=1}
  text('Simulation on past data. At 87% payout you need 54% wins just to break even.',W/2,1840,26,TXT,'center',600,1040);
  text('High risk: most people lose. Not financial advice.',W/2,1880,25,MUTE,'center',500,1040);
- const capa=cl((1.5-t)/.3);if(capa>0){g.globalAlpha=capa;g.fillStyle='#1b1f2df7';g.fillRect(0,0,W,H);text('1 MINUTE',W/2,760,150,TXT,'center',900);text('87%',W/2,990,260,'#3ddc84','center',900);text('WIN OR LOSE?',W/2,1190,80,'#ffd23f','center',800);text('SIMULATION · BTC',W/2,1300,38,MUTE,'center');g.globalAlpha=1}
- const final=t-(T.total-2.4);if(final>0){g.globalAlpha=cl(final/.3);g.fillStyle='#1b1f2df7';g.fillRect(0,0,W,H);const u=R.at(-1).depois;text('$100 → $'+num(u),W/2,800,100,u>=100?UP:DN,'center',900);
+ const capa=r.martelo?0:cl((1.5-t)/.3);if(capa>0){g.globalAlpha=capa;g.fillStyle='#1b1f2df7';g.fillRect(0,0,W,H);text('1 MINUTE',W/2,760,150,TXT,'center',900);text('87%',W/2,990,260,'#3ddc84','center',900);text('WIN OR LOSE?',W/2,1190,80,'#ffd23f','center',800);text('SIMULATION · BTC',W/2,1300,38,MUTE,'center');g.globalAlpha=1}
+ // analise do martelo: circulo no grafico e vela ampliada mostrando como se formou
+ if(r.martelo&&t>=r.analise&&!dentro){const h=K.at(-1),i=K.length-1;g.strokeStyle='#ffd23f';g.lineWidth=6;g.setLineDash([14,9]);g.beginPath();g.ellipse(X(i),(Y(h.h)+Y(h.l))/2,34+4*Math.sin(t*6),(Y(h.l)-Y(h.h))/2+28,0,0,7);g.stroke();g.setLineDash([]);
+  box(X(i)-260,Y(h.l)-18,190,52,10,'#1b1f2d','#ffd23f');text('HAMMER',X(i)-165,Y(h.l)+9,32,'#ffd23f','center',800);
+  if(t<r.call){box(20,1285,1040,500,24,CARD);const p=t-r.analise,top=1330,bot=1740,Z=v=>top+(h.h-v)/(h.h-h.l)*(bot-top),cx=200,passo=Math.min(2,Math.floor(p/r.dur));
+   const desce=ease((p-.2)/1.4),sobe=ease((p-r.dur)/1.4),pr=p<r.dur?mix(h.o,h.l,desce):mix(h.l,h.c,sobe),mn=p<r.dur?pr:h.l,mx=p>=r.dur+1.4?h.h:Math.max(h.o,pr),cc=pr>=h.o?UP:DN;
+   seg(cx,Z(mx),cx,Z(mn),cc,10);g.fillStyle=cc;g.fillRect(cx-70,Z(Math.max(h.o,pr)),140,Math.max(8,Math.abs(Z(pr)-Z(h.o))));
+   [[1430,'SELLERS PUSH DOWN',DN,'▼'],[1535,'BUYERS TAKE IT BACK',UP,'▲'],[1640,'LONG WICK = REVERSAL','#ffd23f','!']].forEach(([y,s,c,ic],k)=>{if(passo<k)return;g.globalAlpha=ease((p-k*r.dur-.3)/.5);box(340,y-34,68,68,34,c);text(ic,374,y+3,36,'#161a26','center',900);text(s,432,y+3,42,TXT,'left',800,600);g.globalAlpha=1})}}
+ if(r.martelo&&fim)text('Did you get it? Comment 👇',W/2,1795,42,'#ffd23f','center',800);
+ const final=t-(T.total-2.4);if(!r.martelo&&final>0){g.globalAlpha=cl(final/.3);g.fillStyle='#1b1f2df7';g.fillRect(0,0,W,H);const u=R.at(-1).depois;text('$100 → $'+num(u),W/2,800,100,u>=100?UP:DN,'center',900);
   R.forEach((x,i)=>text(x.ganhou?'✅':'❌',W/2+(i-1)*170,1000,110,TXT,'center'));text('COMMENT YOUR SCORE 👇',W/2,1190,58,'#ffd23f','center',800);text('Simulation. Past results prove nothing.',W/2,1290,34,MUTE,'center');g.globalAlpha=1}
 };}
 (async()=>{const b=await chromium.launch(),p=await b.newPage();await p.setContent('<canvas width=1080 height=1920></canvas>');await p.evaluate(`(${scene})(${JSON.stringify(T)})`);
