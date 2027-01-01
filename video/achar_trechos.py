@@ -8,6 +8,13 @@ for z in sorted(glob.glob(sys.argv[1] + "/*.zip")):
 D = np.vstack(rows); t, o, h, l, c, v = D.T
 N, M = 34, 14   # velas antes da pergunta e depois
 best = {}
+def resultado(entrada, faixa, hs, ls, compra):
+    """Stop a meia faixa visivel, alvo a 1,5x o risco. Na duvida (mesma vela), conta como perda."""
+    d = faixa/2; sinal = 1 if compra else -1
+    for H_, L_ in zip(hs, ls):
+        if (L_ <= entrada-d) if compra else (H_ >= entrada+d): return "loss"
+        if (H_ >= entrada+1.5*d) if compra else (L_ <= entrada-1.5*d): return "win"
+    return "open"
 def guarda(nome, score, s, **extra):
     if score > best.get(nome, (0,))[0]: best[nome] = (score, s, extra)
 for s in range(300, len(c)-N-M):
@@ -23,6 +30,11 @@ for s in range(300, len(c)-N-M):
         ret = (H[p]-L[p:].min())/pole; hs = H[p+1:]
         if pole > .8*rng and .2 < ret < .45 and hs.max() < H[p] and c[b:b+M].max() > H[p] and fut > 0:
             guarda("bull", fut/rng + pole/atr/20, s, pico=p)
+    # bandeira de alta que FALHOU (bate o stop antes do alvo)
+    if 14 <= p <= N-9:
+        base = L[:p].min(); pole = H[p]-base; ret = (H[p]-L[p:].min())/pole
+        if pole > .8*rng and .2 < ret < .45 and H[p+1:].max() < H[p] and resultado(c[b-1], rng, h[b:b+M], l[b:b+M], True) == "loss":
+            guarda("falha", (c[b-1]-c[b+M-1])/rng + pole/atr/20, s, pico=p)
     # topo duplo
     i = int(np.argmax(H[8:N-14]))+8; j = i+8+int(np.argmax(H[i+8:N-2]))
     if j < N-2:
